@@ -8,8 +8,8 @@ export const isExpired = (expiresAt: number, now: number) => secondsLeft(expires
 /** 125 seconds becomes "2:05". */
 export const countdown = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-/** The effective rate Nuvion returns, to at most 6 decimals with trailing zeros dropped: 10.036105, 1500, 0.8. */
-export const formatRate = (rate: number) => String(Number(rate.toFixed(6)));
+/** The effective rate Nuvion returns, grouped: 2 decimals from 100 up (1,208.06), up to 6 below (10.036105, 0.8). */
+export const formatRate = (rate: number) => rate.toLocaleString("en-US", { maximumFractionDigits: rate >= 100 ? 2 : 6 });
 
 /**
  * What the sender is debited. Nuvion debits the fee in the source currency on top of `amount`,

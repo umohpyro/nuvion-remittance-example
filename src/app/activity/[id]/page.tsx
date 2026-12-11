@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense, type CSSProperties } from "react";
+import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Container } from "@/components/page-shell";
 import { Avatar } from "@/components/person";
@@ -44,28 +44,27 @@ async function Transfer({ params }: { params: PageProps<"/activity/[id]">["param
   return (
     <div className="space-y-6">
       {!isSettled(t.status) && <AutoRefresh />}
-      {/* --c is the corridor's colour for this page, as the design skill asks; it overrides the page coral here only. */}
-      <section style={corridor ? ({ "--c": t.status === "failed" ? "var(--destructive)" : corridor.color } as CSSProperties) : undefined} className="rounded-[28px] bg-linear-to-br from-band from-50% to-c p-6 text-band-foreground sm:p-8">
+      <section className="rounded-3xl border bg-card p-6 shadow-card sm:p-8">
         <div className="flex items-center gap-3">
           {recipient && <Avatar name={recipient.name} corridor={recipient.corridor} />}
           <div className="min-w-0 flex-1">
             <p className="truncate font-bold">{recipient?.name ?? t.narration}</p>
-            {corridor && <p className="truncate text-sm text-band-foreground/85">{corridor.country} · {corridor.rail}</p>}
+            {corridor && <p className="text-sm text-muted-foreground">{corridor.country} · {corridor.rail}</p>}
           </div>
-          <span className="rounded-full bg-card"><StatusBadge status={t.status} /></span>
+          <StatusBadge status={t.status} />
         </div>
         {quote && (
           <>
-            <p className="mt-6 text-[0.72rem] font-bold tracking-[0.12em] text-sand-fixed uppercase">{t.status === "successful" ? "They received" : "They receive"}</p>
+            <p className="mt-6 text-[0.72rem] font-bold tracking-[0.12em] text-muted-foreground uppercase">{t.status === "successful" ? "They received" : "They receive"}</p>
             <p className="text-[clamp(2.4rem,7vw,3.6rem)] leading-tight font-extrabold tracking-tight tabular-nums">{formatAmount(quote.amount_to, quote.to)}</p>
           </>
         )}
         {t.status === "failed" && (
-          <p className="mt-4 rounded-xl bg-black/30 p-3 text-sm text-pretty">
+          <p className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-pretty">
             {t.status_reason ? `${t.status_reason}. ` : ""}This transfer was not delivered. Nothing was debited from your account.
           </p>
         )}
-        {!isSettled(t.status) && <p className="mt-4 text-sm text-band-foreground/90">Still on its way. This page refreshes on its own.</p>}
+        {!isSettled(t.status) && <p className="mt-4 text-sm text-muted-foreground">Still on its way. This page refreshes on its own.</p>}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">

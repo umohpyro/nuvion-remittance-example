@@ -81,8 +81,8 @@ export function RecipientForm() {
         </div>
       ))}
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <fieldset className="space-y-4 rounded-2xl border p-4">
-        <legend className="px-1 text-sm font-semibold">Where do they live?</legend>
+      <fieldset className="space-y-4">
+        <legend className="mb-3 w-full border-t pt-4 text-[0.72rem] font-bold tracking-[0.12em] text-muted-foreground uppercase">Where do they live?</legend>
         <div className="space-y-1.5">
           <Label htmlFor="rc-street">Street address</Label>
           <Input id="rc-street" className="h-11" autoComplete="off" value={who.street} onChange={(e) => setWho({ ...who, street: e.target.value })} maxLength={80} required />

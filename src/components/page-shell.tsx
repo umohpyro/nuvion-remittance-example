@@ -6,7 +6,7 @@ export function Container({ children, className = "" }: { children: ReactNode; c
 }
 
 /** A page with a plain title block (eyebrow, title, intro) instead of a hero band. Home and the delivery page draw their own bands. */
-export function PageShell({ title, intro, eyebrow, children }: { title: string; intro: string; eyebrow?: string; children: ReactNode }) {
+export function PageShell({ title, intro, eyebrow, children }: { title: string; intro: ReactNode; eyebrow?: string; children: ReactNode }) {
   return (
     <Container>
       <header className="print:hidden max-w-2xl">
