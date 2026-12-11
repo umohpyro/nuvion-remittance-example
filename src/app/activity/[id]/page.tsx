@@ -49,7 +49,7 @@ async function Transfer({ params }: { params: PageProps<"/activity/[id]">["param
           {recipient && <Avatar name={recipient.name} corridor={recipient.corridor} />}
           <div className="min-w-0 flex-1">
             <p className="truncate font-bold">{recipient?.name ?? t.narration}</p>
-            {corridor && <p className="truncate text-sm text-muted-foreground">{corridor.country} · {corridor.rail}</p>}
+            {corridor && <p className="text-sm text-muted-foreground">{corridor.country} · {corridor.rail}</p>}
           </div>
           <StatusBadge status={t.status} />
         </div>

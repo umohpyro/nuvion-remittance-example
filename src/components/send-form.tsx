@@ -137,7 +137,7 @@ export function SendForm({ recipients, accounts, initial }: { recipients: Recipi
                 <label
                   key={r.id}
                   style={{ "--c": c.color } as CSSProperties}
-                  className="flex w-60 shrink-0 cursor-pointer snap-start items-center gap-3 rounded-2xl border bg-card p-3 transition-colors has-[:checked]:border-c has-[:checked]:ring-1 has-[:checked]:ring-c has-[:focus-visible]:ring-3"
+                  className="relative flex w-60 shrink-0 cursor-pointer snap-start items-center gap-3 rounded-2xl border bg-card p-3 transition-colors has-[:checked]:border-c has-[:checked]:ring-1 has-[:checked]:ring-c has-[:focus-visible]:ring-3"
                 >
                   <input type="radio" name="recipient" className="sr-only" value={r.id} checked={r.id === recipientId} onChange={() => setRecipientId(r.id)} />
                   <Avatar name={r.name} corridor={r.corridor} />

@@ -8,6 +8,20 @@ It uses [`@umohpyro/nuvion`](https://www.npmjs.com/package/@umohpyro/nuvion), an
 >
 > Independent demo. Sandbox only, no real transfers. Not financial advice. Not affiliated with or endorsed by Safaricom, MTN or any payment scheme. Use fake details only. See [the privacy page](/privacy).
 
+## Screenshots
+
+Taken from the running app on the sandbox, with made-up recipients.
+
+Type an amount and see what they get before you send:
+
+<img src="docs/screenshots/send-desktop.png" alt="Send money on a desktop: an amount of $50.00, the held rate and the NGN amount the recipient gets" width="620"> <img src="docs/screenshots/send-phone.png" alt="The same Send screen on a phone" width="220">
+
+Then follow it on the timeline:
+
+| 1. Created | 2. On its way | 3. Delivered |
+|---|---|---|
+| <img src="docs/screenshots/step-1-created.png" alt="Timeline of a new transfer: rate locked, transfer created, sending to the payment network" width="260"> | <img src="docs/screenshots/step-2-on-its-way.png" alt="Timeline of a pending transfer: sent to the network, waiting for delivery to be confirmed" width="260"> | <img src="docs/screenshots/step-3-delivered.png" alt="Timeline of a delivered transfer with every step ticked" width="260"> |
+
 ## What it shows
 
 | Page | What it demonstrates | Nuvion calls |
