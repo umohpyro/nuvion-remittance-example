@@ -32,7 +32,7 @@ function Brand() {
 export function SiteHeader() {
   const current = useCurrent();
   return (
-    <header className="print:hidden sticky top-0 z-30 bg-band text-band-foreground">
+    <header className="print:hidden sticky top-0 z-30 border-b border-white/10 bg-band text-band-foreground">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <Brand />
         <nav aria-label="Main" className="ml-auto hidden h-full items-stretch gap-1 text-sm font-semibold md:flex">
@@ -66,7 +66,7 @@ export function TabBar() {
             <li key={href}>
               <Link href={href} aria-current={active ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold ${active ? "text-c-text" : "text-muted-foreground"}`}>
                 {centre ? (
-                  <span className="-mt-6 grid size-12 place-items-center rounded-full bg-c text-c-foreground shadow-card ring-4 ring-card"><Icon className="size-5" aria-hidden /></span>
+                  <span className="-mt-6 grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-card ring-4 ring-card"><Icon className="size-5" aria-hidden /></span>
                 ) : (
                   <Icon className="size-5" aria-hidden />
                 )}

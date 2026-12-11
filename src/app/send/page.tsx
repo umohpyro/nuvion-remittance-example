@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Send money" };
 
 export default function SendPage({ searchParams }: PageProps<"/send">) {
   return (
-    <PageShell eyebrow="New transfer" title="Send money" intro="Type an amount and see what they get, live.">
+    <PageShell eyebrow="New transfer" title="Send money" intro={<span className="max-sm:hidden">Type an amount and see what they get, live.</span>}>
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <Form searchParams={searchParams} />
       </Suspense>

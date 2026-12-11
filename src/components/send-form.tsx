@@ -109,7 +109,6 @@ export function SendForm({ recipients, accounts, initial }: { recipients: Recipi
 
   return (
     <form
-      style={{ "--c": corridor.color } as CSSProperties}
       className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start"
       onSubmit={(e) => {
         e.preventDefault();
@@ -138,7 +137,7 @@ export function SendForm({ recipients, accounts, initial }: { recipients: Recipi
                 <label
                   key={r.id}
                   style={{ "--c": c.color } as CSSProperties}
-                  className="flex w-60 shrink-0 cursor-pointer snap-start items-center gap-3 rounded-2xl border bg-card p-3 transition-colors has-[:checked]:border-c has-[:checked]:bg-c/10 has-[:checked]:ring-2 has-[:checked]:ring-c/30 has-[:focus-visible]:ring-3"
+                  className="flex w-60 shrink-0 cursor-pointer snap-start items-center gap-3 rounded-2xl border bg-card p-3 transition-colors has-[:checked]:border-c has-[:checked]:ring-1 has-[:checked]:ring-c has-[:focus-visible]:ring-3"
                 >
                   <input type="radio" name="recipient" className="sr-only" value={r.id} checked={r.id === recipientId} onChange={() => setRecipientId(r.id)} />
                   <Avatar name={r.name} corridor={r.corridor} />
@@ -155,11 +154,11 @@ export function SendForm({ recipients, accounts, initial }: { recipients: Recipi
           </div>
         </fieldset>
 
-        <section className="rounded-[28px] bg-linear-to-br from-band from-55% to-c p-3 text-band-foreground shadow-card sm:p-6" aria-label="Amount">
-          <div className="rounded-3xl bg-black/25 p-4 sm:p-5">
+        <section className="rounded-3xl border bg-card p-3 shadow-card sm:p-4" aria-label="Amount">
+          <div className="rounded-2xl border p-4 sm:p-5 focus-within:border-foreground/40">
             <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="amount" className={`shrink-0 text-sand-fixed ${eyebrow}`}>You send</Label>
-              <select aria-label="Pay from" value={from.id} onChange={(e) => setFromId(e.target.value)} className="h-11 min-w-0 max-w-[65%] truncate rounded-full border border-white/20 bg-black/30 px-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-white/50 [&_option]:bg-card [&_option]:text-card-foreground">
+              <Label htmlFor="amount" className={`shrink-0 text-muted-foreground ${eyebrow}`}>You send</Label>
+              <select aria-label="Pay from" value={from.id} onChange={(e) => setFromId(e.target.value)} className="h-11 min-w-0 max-w-[65%] truncate rounded-full border border-input bg-card px-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&_option]:bg-card [&_option]:text-card-foreground">
                 {funded.length > 0 && empty.length > 0 ? (
                   <>
                     <optgroup label="Pay from: with money">{funded.map(option)}</optgroup>
@@ -168,7 +167,7 @@ export function SendForm({ recipients, accounts, initial }: { recipients: Recipi
                 ) : usable.map(option)}
               </select>
             </div>
-            <div className="mt-2 flex items-center gap-3 border-b-2 border-white/20 focus-within:border-white has-[[aria-invalid=true]]:border-sand-fixed">
+            <div className="mt-2 flex items-center gap-3">
               <input
                 id="amount"
                 inputMode="decimal"
@@ -179,17 +178,17 @@ export function SendForm({ recipients, accounts, initial }: { recipients: Recipi
                 onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} // sending is always a deliberate press of the button
                 aria-invalid={invalid || short}
                 aria-describedby="amount-help"
-                className="w-full min-w-0 bg-transparent py-1 text-[clamp(2.25rem,9vw,3.5rem)] leading-tight font-extrabold tracking-tight tabular-nums outline-none placeholder:text-band-foreground/35"
+                className="w-full min-w-0 bg-transparent py-1 text-[clamp(2.25rem,9vw,3.5rem)] leading-tight font-extrabold tracking-tight tabular-nums outline-none placeholder:text-muted-foreground/50"
               />
-              <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-extrabold">{from.currency}</span>
+              <span className="rounded-full bg-muted px-3 py-1 text-sm font-extrabold">{from.currency}</span>
             </div>
-            <p id="amount-help" className="text-sm text-sand-fixed not-empty:mt-2" aria-live="polite">
+            <p id="amount-help" className="text-sm text-destructive not-empty:mt-2" aria-live="polite">
               {invalid ? "Use numbers, with at most 2 decimals." : short ? `${from.name} has ${formatAmount(from.availableMinor, from.currency)}. You can see the price, but not send it.` : ""}
             </p>
             {["USD", "GBP", "EUR", "CAD"].includes(from.currency) && (
               <div className="mt-3 grid grid-cols-4 gap-2 sm:max-w-sm">
                 {CHIPS.map((n) => (
-                  <button key={n} type="button" onClick={() => setAmount(String(n))} aria-pressed={minor === n * 100} className="min-h-11 rounded-full bg-white/10 text-sm font-bold tabular-nums outline-none hover:bg-white/20 focus-visible:ring-3 focus-visible:ring-white/50 aria-pressed:bg-sand-fixed aria-pressed:text-band">
+                  <button key={n} type="button" onClick={() => setAmount(String(n))} aria-pressed={minor === n * 100} className="min-h-11 rounded-full border text-sm font-bold tabular-nums outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
                     {n}
                   </button>
                 ))}
@@ -198,28 +197,28 @@ export function SendForm({ recipients, accounts, initial }: { recipients: Recipi
           </div>
 
           <div className="flex items-center gap-3 px-2 py-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-band" aria-hidden><ArrowDown className="size-5" /></span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full border text-muted-foreground" aria-hidden><ArrowDown className="size-5" /></span>
             <div className="min-w-0 flex-1 text-sm">
               {quote ? (
                 <>
                   <p className="flex flex-wrap items-center justify-between gap-x-3">
                     <span className="font-bold tabular-nums">1 {quote.from} = {formatRate(quote.rate)} {quote.to}</span>
-                    <span className="flex items-center gap-1 text-sand-fixed tabular-nums"><Clock className="size-3.5" aria-hidden />{expired ? "Price expired" : `Held for ${countdown(left)}`}</span>
+                    <span className="flex items-center gap-1 text-muted-foreground tabular-nums"><Clock className="size-3.5" aria-hidden />{expired ? "Price expired" : <><span className="max-sm:sr-only">Held for </span>{countdown(left)}</>}</span>
                   </p>
-                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/20" aria-hidden>
-                    <div className="h-full rounded-full bg-sand-fixed transition-[width] duration-1000 ease-linear motion-reduce:transition-none" style={{ width: `${Math.min(100, (left / heldFor) * 100)}%` }} />
+                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+                    <div className="h-full rounded-full bg-c transition-[width] duration-1000 ease-linear motion-reduce:transition-none" style={{ width: `${Math.min(100, (left / heldFor) * 100)}%` }} />
                   </div>
                 </>
               ) : (
-                <p className="text-band-foreground/75">{loading ? "Getting a live price…" : "The rate shows here"}</p>
+                <p className="text-muted-foreground">{loading ? "Getting a live price…" : "The rate shows here"}</p>
               )}
             </div>
           </div>
 
-          <div className="rounded-3xl bg-white/10 p-4 sm:p-5" aria-live="polite" aria-busy={loading}>
+          <div className="rounded-2xl bg-muted p-4 sm:p-5" aria-live="polite" aria-busy={loading}>
             <div className="flex items-center justify-between gap-3">
-              <p className={`text-sand-fixed ${eyebrow}`}>{firstName} gets</p>
-              <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-extrabold">{to}</span>
+              <p className={`text-muted-foreground ${eyebrow}`}>{firstName} gets</p>
+              <span className="rounded-full border bg-card px-3 py-1 text-sm font-extrabold">{to}</span>
             </div>
             <div className="mt-2 flex min-h-[clamp(3rem,10vw,4.5rem)] items-center">
               {quote ? (
@@ -227,17 +226,17 @@ export function SendForm({ recipients, accounts, initial }: { recipients: Recipi
                   {formatAmount(quote.amountTo, quote.to)}
                 </p>
               ) : loading ? (
-                <span className="h-10 w-48 max-w-full rounded-xl bg-white/20 motion-safe:animate-pulse" />
+                <span className="h-10 w-48 max-w-full rounded-xl bg-foreground/10 motion-safe:animate-pulse" />
               ) : quoteError ? (
                 <p className="text-sm font-semibold">
                   {quoteError}{" "}
                   <button type="button" onClick={() => setRound((n) => n + 1)} className="underline underline-offset-4">Try again</button>
                 </p>
               ) : (
-                <p className="text-band-foreground/60">Type an amount to see it.</p>
+                <p className="text-muted-foreground">Type an amount to see it.</p>
               )}
             </div>
-            <p className="mt-1 text-sm text-band-foreground/75">{corridor.rail} · {recipient.summary}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{corridor.rail} · {recipient.summary}</p>
           </div>
         </section>
       </fieldset>
@@ -251,7 +250,7 @@ export function SendForm({ recipients, accounts, initial }: { recipients: Recipi
           <div><dt>Rate</dt><dd>{quote ? `1 ${quote.from} = ${formatRate(quote.rate)} ${quote.to}` : "—"}</dd></div>
           <div><dt>They get</dt><dd className="text-base">{quote ? formatAmount(quote.amountTo, quote.to) : "—"}</dd></div>
         </dl>
-        <p className="rounded-2xl bg-secondary p-3 text-sm text-secondary-foreground">A fee is added on top of what you send. Nuvion prices it at sending, so it shows on your receipt.</p>
+        <p className="border-t pt-3 text-sm text-muted-foreground">A fee is added on top of what you send. Nuvion prices it at sending, so it shows on your receipt.</p>
         <Button type="submit" size="lg" className="h-13 w-full rounded-full text-base font-bold disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100" disabled={sending || !(canSend || expired)}>
           {sending ? "Sending…" : expired ? "Refresh the price" : minor && quote ? `Send ${formatAmount(quote.amountFrom, quote.from)} to ${firstName}` : loading ? "Getting a price…" : "Enter an amount"}
         </Button>

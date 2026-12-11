@@ -20,31 +20,31 @@ const eyebrow = "text-[0.72rem] font-bold tracking-[0.12em] text-muted-foregroun
 export default function Home() {
   return (
     <Container className="space-y-8">
-      <section className="grid gap-8 rounded-[28px] bg-linear-to-br from-band from-50% to-c p-6 text-band-foreground sm:p-8 lg:grid-cols-[1fr_340px] lg:gap-10">
+      <section className="grid gap-8 rounded-3xl border bg-card p-6 shadow-card sm:p-8 lg:grid-cols-[1fr_340px] lg:gap-10">
         <div className="flex flex-col justify-center">
-          <p className="text-[0.72rem] font-bold tracking-[0.12em] text-sand-fixed uppercase">Sandbox remittances</p>
+          <p className="text-[0.72rem] font-bold tracking-[0.12em] text-c-text uppercase">Sandbox remittances</p>
           <h1 className="mt-2 text-[clamp(1.9rem,4vw,2.8rem)] leading-tight font-extrabold tracking-tight text-balance">Send money home</h1>
-          <p className="mt-3 max-w-md text-band-foreground/90 text-pretty">Choose who gets it, see the exact amount they receive before you send, then follow it until it arrives.</p>
+          <p className="mt-3 max-w-md text-muted-foreground text-pretty">Choose who gets it, see the exact amount they receive before you send, then follow it until it arrives.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/send" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 font-bold text-primary-foreground">
               Send money <ArrowRight className="size-5" aria-hidden />
             </Link>
-            <Link href="/recipients" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white/10 px-5 font-bold hover:bg-white/15">
+            <Link href="/recipients" className="inline-flex min-h-12 items-center gap-2 rounded-full border px-5 font-bold hover:bg-muted">
               <UserPlus className="size-5" aria-hidden /> Add a recipient
             </Link>
           </div>
         </div>
         <div>
-          <h2 className="text-[0.72rem] font-bold tracking-[0.12em] text-sand-fixed uppercase">Where you can send</h2>
-          <ul className="mt-3 space-y-2">
+          <h2 className="text-[0.72rem] font-bold tracking-[0.12em] text-muted-foreground uppercase">Where you can send</h2>
+          <ul className="mt-3 divide-y overflow-hidden rounded-2xl border">
             {CORRIDOR_IDS.map((id) => {
               const c = CORRIDORS[id];
               return (
-                <li key={id} className="flex items-center gap-3 rounded-2xl bg-black/25 px-3.5 py-2.5">
+                <li key={id} className="flex items-center gap-3 px-3.5 py-2.5">
                   <span className="size-2.5 shrink-0 rounded-full" style={{ background: c.color }} aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-bold">{c.country}</span>
-                    <span className="block truncate text-xs text-band-foreground/80">{c.rail}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{c.rail}</span>
                   </span>
                   <span className="text-sm font-extrabold tabular-nums">{c.currency}</span>
                 </li>
@@ -63,7 +63,7 @@ export default function Home() {
           <ol className="mt-4 space-y-4">
             {STEPS.map(({ Icon, title, text }, i) => (
               <li key={title} className="flex gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-c/15 text-c-text"><Icon className="size-4.5" aria-hidden /></span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted"><Icon className="size-4.5" aria-hidden /></span>
                 <span className="min-w-0">
                   <span className="block font-bold"><span className="mr-1.5 text-c-text tabular-nums">{i + 1}</span>{title}</span>
                   <span className="block text-sm text-muted-foreground text-pretty">{text}</span>
@@ -130,7 +130,7 @@ function Balances({ accounts }: { accounts: Awaited<ReturnType<typeof loadSource
     <ul className="grid gap-px bg-border sm:grid-cols-2">
       {accounts.map((a) => (
         <li key={a.id} className="flex items-center gap-3 bg-card px-4 py-3 sm:last:odd:col-span-2">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-c/15 text-xs font-extrabold text-c-text">{a.currency}</span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-xs font-extrabold">{a.currency}</span>
           <span className="min-w-0">
             <span className="block truncate text-sm text-muted-foreground">{a.display_name}</span>
             <span className="block text-lg font-extrabold tracking-tight tabular-nums">{formatAmount(a.balance.available, a.currency)}</span>
