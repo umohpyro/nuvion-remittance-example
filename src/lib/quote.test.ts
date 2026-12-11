@@ -20,9 +20,10 @@ test("countdown shows minutes and padded seconds", () => {
   assert.equal(countdown(0), "0:00");
 });
 
-test("rate keeps up to 6 decimals and drops trailing zeros", () => {
+test("rate is grouped, with 2 decimals from 100 up and up to 6 below", () => {
   assert.equal(formatRate(10.036105), "10.036105");
-  assert.equal(formatRate(1500), "1500");
+  assert.equal(formatRate(1500), "1,500");
+  assert.equal(formatRate(1208.057182), "1,208.06");
   assert.equal(formatRate(0.8), "0.8");
   assert.equal(formatRate(0.12345678), "0.123457");
 });

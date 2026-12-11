@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, FileCheck2, Lock, Send, UserPlus } from "lucide-react";
+import { ArrowRight, ChevronDown, CircleCheck, FileCheck2, Lock, Send, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Container } from "@/components/page-shell";
@@ -79,6 +79,8 @@ export default function Home() {
 
 async function Overview() {
   const [accounts, transfers] = await Promise.all([loadSourceAccounts(), loadTransfers(5)]);
+  const funded = accounts.filter((a) => a.balance.available > 0);
+  const empty = accounts.filter((a) => a.balance.available <= 0);
   return (
     <div className="space-y-8">
       <section>
@@ -86,17 +88,24 @@ async function Overview() {
         {accounts.length === 0 ? (
           <p className="text-sm text-muted-foreground">This entity has no fiat accounts. Create one in your sandbox dashboard.</p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {accounts.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 rounded-2xl border bg-card p-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-c text-sm font-extrabold text-c-foreground">{a.currency}</span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm text-muted-foreground">{a.display_name}</span>
-                  <span className="block text-2xl font-extrabold tracking-tight tabular-nums">{formatAmount(a.balance.available, a.currency)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="overflow-hidden rounded-3xl border bg-card shadow-card">
+            {funded.length > 0 ? (
+              <Balances accounts={funded} />
+            ) : (
+              <p className="p-4 text-sm text-pretty">
+                None of these accounts has money, so you can price a transfer but not send it. <Link href="/settings" className="font-semibold text-c-text underline underline-offset-4">Switch to a funded entity</Link>.
+              </p>
+            )}
+            {empty.length > 0 && (
+              <details className="group border-t">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+                  {empty.length} empty {empty.length === 1 ? "account" : "accounts"}
+                  <ChevronDown className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+                </summary>
+                <div className="border-t"><Balances accounts={empty} /></div>
+              </details>
+            )}
+          </div>
         )}
       </section>
       <section>
@@ -113,5 +122,21 @@ async function Overview() {
         )}
       </section>
     </div>
+  );
+}
+
+function Balances({ accounts }: { accounts: Awaited<ReturnType<typeof loadSourceAccounts>> }) {
+  return (
+    <ul className="grid gap-px bg-border sm:grid-cols-2">
+      {accounts.map((a) => (
+        <li key={a.id} className="flex items-center gap-3 bg-card px-4 py-3 sm:last:odd:col-span-2">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-c/15 text-xs font-extrabold text-c-text">{a.currency}</span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm text-muted-foreground">{a.display_name}</span>
+            <span className="block text-lg font-extrabold tracking-tight tabular-nums">{formatAmount(a.balance.available, a.currency)}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

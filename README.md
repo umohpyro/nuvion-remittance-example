@@ -12,7 +12,7 @@ It uses [`@umohpyro/nuvion`](https://www.npmjs.com/package/@umohpyro/nuvion), an
 
 | Page | What it demonstrates | Nuvion calls |
 |---|---|---|
-| Send `/send` | Pick a recipient and a source account, get a quote with a locked rate, confirm before it expires | `POST /fx-quotes`, `GET /fx-quotes/{id}`, `GET /counterparties/{id}/payment-details`, `POST /transfers` |
+| Send `/send` | Pick a recipient and type an amount to see a live quote with a held rate, then send before it expires | `POST /fx-quotes`, `GET /fx-quotes/{id}`, `GET /counterparties/{id}/payment-details`, `POST /transfers` |
 | Recipients `/recipients` | A saved address book, with a **Send again** button that opens Send with the recipient and their last amount filled in stored in Nuvion: an individual counterparty plus its payment details | `POST /counterparties`, `POST /payment-details`, `GET /counterparties`, `POST /counterparties/{id}/deactivate` |
 | Activity `/activity` | Your transfers, and a delivery page per transfer with a timeline, and a printable receipt (`/activity/{id}/receipt`) once it is delivered or failed | `GET /transfers`, `GET /transfers/{id}`, `GET /fx-quotes/{id}` |
 | Settings `/settings` | Bring your own key: look up your approved entities and connect one | `GET /entities`, `GET /accounts` |
@@ -56,7 +56,7 @@ npm run lint
 ## How a send works
 
 1. **Save the recipient.** `POST /counterparties` creates an `individual` counterparty tagged in its `meta` (`kind: "remit"`, the corridor and a masked label). `POST /payment-details` then attaches the rail details. If the second call fails, the counterparty is deactivated so a half-saved recipient never appears.
-2. **Quote.** `POST /fx-quotes` with the source account's currency, the recipient's currency and `amount_from`. The response gives `amount_to`, the effective `rate` and `quote.expires_at`. The page counts down to it.
+2. **Quote.** `POST /fx-quotes` with the source account's currency, the recipient's currency and `amount_from`. The response gives `amount_to`, the effective `rate` and `quote.expires_at`. The page asks for a quote when you stop typing, shows it without needing funds, and counts down to its expiry. Only sending checks the balance.
 3. **Send.** The server re-reads the quote, checks it is `active` and matches the account and recipient, then calls the SDK's `transfers.send` (`POST /transfers`) with `amount` and `currency` in the **source** currency and `fx_quote_id`. The `unique_reference` is derived from the quote ID, and a quote is single use, so a double click or a retry after a lost answer returns the transfer already made instead of sending twice.
 4. **Track.** The delivery page reads the transfer on every visit and refreshes while it is `new` or `pending`.
 

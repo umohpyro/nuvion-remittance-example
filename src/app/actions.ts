@@ -125,7 +125,7 @@ export async function getQuote(input: z.input<typeof quoteSchema>) {
     const { from, to } = await route(v.recipientId, v.fromId);
     const amount = parseAmount(v.amount);
     if (!amount) throw new UserError("Enter an amount greater than zero with at most 2 decimals.");
-    if (amount > from.balance.available) throw new UserError(`Available balance is ${formatAmount(from.balance.available, from.currency)}.`);
+    // No balance check: a quote is only a price. sendMoney checks the balance before it moves anything.
     const q = await (await nuvion()).fxQuotes.create({ entity_id: await entityId(), from_currency: from.currency, to_currency: to, amount_from: amount, account_id: from.id });
     return { quote: { id: q.id, rate: q.rate, amountFrom: q.amount_from, amountTo: q.amount_to, from: q.from, to: q.to, expiresAt: q.quote.expires_at } };
   });
