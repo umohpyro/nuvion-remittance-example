@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { NuvionApiError, NuvionError, TransferOutcomeUnknownError, TransferReferenceConflictError } from "@umohpyro/nuvion";
 import { z } from "zod";
 import { getConfig } from "@/lib/config";
 import { BANK_PICKER, CORRIDORS, CORRIDOR_IDS, checkDetails, type CorridorId } from "@/lib/corridors";
-import { ConfigError } from "@/lib/env";
-import { UserError } from "@/lib/errors";
+import { ConfigError, UserError } from "@/lib/errors";
 import { formatAmount, parseAmount } from "@/lib/money";
-import { NuvionError, nuvion, type ApiTransfer, type FxQuote } from "@/lib/nuvion";
+import { nuvion } from "@/lib/nuvion";
 import { REFERENCE_PREFIX, createRecipient, getRecipient, loadSourceAccounts, paymentDetailId } from "@/lib/remit";
 
 /*
@@ -21,7 +21,7 @@ async function guard<T extends object>(fn: () => Promise<T>): Promise<Result<T>>
   try {
     return { ok: true, ...(await fn()) };
   } catch (e) {
-    if (e instanceof NuvionError) return { ok: false, error: friendly(e), code: e.type };
+    if (e instanceof NuvionError) return { ok: false, error: friendly(e), code: e instanceof NuvionApiError ? e.type : undefined };
     if (e instanceof z.ZodError) return { ok: false, error: e.issues[0]?.message ?? "Please check your input." };
     if (e instanceof UserError) return { ok: false, error: e.message };
     if (e instanceof ConfigError) return { ok: false, error: `${e.message} Connect your sandbox on the Settings page.`, code: "config" };
@@ -30,8 +30,11 @@ async function guard<T extends object>(fn: () => Promise<T>): Promise<Result<T>>
   }
 }
 
-/** Turns Nuvion error types into sentences a sender can act on. */
+/** Turns Nuvion errors into sentences a sender can act on. */
 function friendly(e: NuvionError): string {
+  if (e instanceof TransferOutcomeUnknownError) return "Nuvion didn't answer, so this transfer is unconfirmed. Check Activity before sending again.";
+  if (e instanceof TransferReferenceConflictError) return "This transfer was already submitted. Check Activity before trying again.";
+  if (!(e instanceof NuvionApiError)) return "Something went wrong. Please try again.";
   switch (e.type) {
     case "error_transfer_insufficient_funds":
     case "error_validation_value_out_of_range":
@@ -48,7 +51,7 @@ function friendly(e: NuvionError): string {
     case "error_system_dependency_unavailable":
       return "Nuvion couldn't reach a provider. Wait a moment and try again.";
     default:
-      return e.summary;
+      return e.message;
   }
 }
 
@@ -94,7 +97,7 @@ export async function loadBanks(corridor: CorridorId) {
     if (!picker) throw new UserError("This corridor has no bank directory.");
     const hit = bankCache.get(picker.country);
     if (hit && Date.now() - hit.at < 86_400_000) return { banks: hit.banks };
-    const rows = await nuvion<{ bank_name: string; bank_code?: string }[]>("GET", `/bank-codes/${picker.country}`);
+    const rows = await (await nuvion()).bankCodes.get(picker.country);
     const banks = rows.filter((b) => picker.code.test(b.bank_code ?? "")).map((b) => ({ name: b.bank_name, code: b.bank_code as string }));
     bankCache.set(picker.country, { at: Date.now(), banks });
     return { banks };
@@ -123,7 +126,7 @@ export async function getQuote(input: z.input<typeof quoteSchema>) {
     const amount = parseAmount(v.amount);
     if (!amount) throw new UserError("Enter an amount greater than zero with at most 2 decimals.");
     if (amount > from.balance.available) throw new UserError(`Available balance is ${formatAmount(from.balance.available, from.currency)}.`);
-    const q = await nuvion<FxQuote>("POST", "/fx-quotes", { entity_id: await entityId(), from_currency: from.currency, to_currency: to, amount_from: amount, account_id: from.id });
+    const q = await (await nuvion()).fxQuotes.create({ entity_id: await entityId(), from_currency: from.currency, to_currency: to, amount_from: amount, account_id: from.id });
     return { quote: { id: q.id, rate: q.rate, amountFrom: q.amount_from, amountTo: q.amount_to, from: q.from, to: q.to, expiresAt: q.quote.expires_at } };
   });
 }
@@ -133,20 +136,21 @@ const sendSchema = z.object({ quoteId: id, recipientId: id, fromId: id });
 /**
  * Re-reads the quote from Nuvion instead of trusting the browser: it must be active and match the account and the
  * recipient's currency. The transfer reference comes from the quote ID and a quote is single use, so a double click
- * can't send twice (the second attempt returns 409).
+ * can't send twice: `transfers.send` returns the transfer already made for it. That is why a used quote is let through.
  */
 export async function sendMoney(input: z.input<typeof sendSchema>) {
   return guard(async () => {
     const v = sendSchema.parse(input);
     const { from, recipient, to } = await route(v.recipientId, v.fromId);
-    const quote = await nuvion<FxQuote>("GET", `/fx-quotes/${v.quoteId}?entity_id=${await entityId()}`);
-    if (quote.quote.status !== "active") throw new UserError("This quote expired or was already used. Get a new one.");
+    const sdk = await nuvion();
+    const quote = await sdk.fxQuotes.get(v.quoteId, { entity_id: await entityId() });
+    if (quote.quote.status === "expired") throw new UserError("This quote expired. Get a new one.");
     if (quote.from !== from.currency || quote.to !== to) throw new UserError("This quote doesn't match the account and recipient. Get a new one.");
-    if (quote.amount_from > from.balance.available) throw new UserError(`Available balance is ${formatAmount(from.balance.available, from.currency)}.`);
+    if (quote.quote.status === "active" && quote.amount_from > from.balance.available) throw new UserError(`Available balance is ${formatAmount(from.balance.available, from.currency)}.`);
 
     const detail = await paymentDetailId(recipient);
     if (!detail) throw new UserError("This recipient has no payout details. Save them again on the Recipients page.");
-    const transfer = await nuvion<ApiTransfer>("POST", "/transfers", {
+    const transfer = await sdk.transfers.send({
       entity_id: await entityId(),
       account_id: from.id,
       payment_detail_id: detail,

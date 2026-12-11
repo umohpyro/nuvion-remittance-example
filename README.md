@@ -2,6 +2,8 @@
 
 A small app that sends money home across currencies with the [Nuvion](https://docs.nuvion.co) sandbox. You save a recipient, see a transparent quote (the exact amount they receive, the rate and when the quote expires) before anything leaves your account, send, and follow delivery on a status timeline. It has **no database**: Nuvion holds all state. It runs on Next.js 16, React 19, Tailwind CSS 4 and shadcn/ui, and is built for phones first.
 
+It uses [`@umohpyro/nuvion`](https://www.npmjs.com/package/@umohpyro/nuvion), an unofficial TypeScript SDK, for every Nuvion call; payouts go through `transfers.send`, which sends each one at most once.
+
 > Sandbox only. Nothing here is real and no money moves.
 >
 > Independent demo. Sandbox only, no real transfers. Not financial advice. Not affiliated with or endorsed by Safaricom, MTN or any payment scheme. Use fake details only. See [the privacy page](/privacy).
@@ -42,7 +44,6 @@ Open http://localhost:3000/settings, paste your sandbox API key (from the sandbo
 |---|---|
 | `SESSION_SECRET` | Required in production: a long random string that seals the cookie. Local development generates one for you |
 | `PUBLIC_APP_URL` | Optional. The public URL, used for the Open Graph image |
-| `NUVION_API_URL` | Optional. Must be a `*.nuvion.dev` host |
 
 Checks:
 
@@ -56,7 +57,7 @@ npm run lint
 
 1. **Save the recipient.** `POST /counterparties` creates an `individual` counterparty tagged in its `meta` (`kind: "remit"`, the corridor and a masked label). `POST /payment-details` then attaches the rail details. If the second call fails, the counterparty is deactivated so a half-saved recipient never appears.
 2. **Quote.** `POST /fx-quotes` with the source account's currency, the recipient's currency and `amount_from`. The response gives `amount_to`, the effective `rate` and `quote.expires_at`. The page counts down to it.
-3. **Send.** The server re-reads the quote, checks it is `active` and matches the account and recipient, then calls `POST /transfers` with `amount` and `currency` in the **source** currency and `fx_quote_id`. The `unique_reference` is derived from the quote ID, and a quote is single use, so a double click cannot send twice.
+3. **Send.** The server re-reads the quote, checks it is `active` and matches the account and recipient, then calls the SDK's `transfers.send` (`POST /transfers`) with `amount` and `currency` in the **source** currency and `fx_quote_id`. The `unique_reference` is derived from the quote ID, and a quote is single use, so a double click or a retry after a lost answer returns the transfer already made instead of sending twice.
 4. **Track.** The delivery page reads the transfer on every visit and refreshes while it is `new` or `pending`.
 
 ## What to know about Nuvion before you build this
@@ -71,7 +72,7 @@ npm run lint
 8. **Counterparty creation needs an address and an email.** This example collects the recipient's address and uses a placeholder email (`recipient@example.com`) because it does not collect one.
 9. **Child entities need `entity_id` on every call.** Leaving it out returns a confusing `404`.
 10. **Lists return their rows under `data.data`.** Nuvion wraps every response in `data`, and lists put the rows and a `meta` block inside it.
-11. **Cloudflare blocks the default user agent of some HTTP libraries.** `src/lib/nuvion.ts` sends its own `User-Agent`.
+11. **Cloudflare blocks the default user agent of some HTTP libraries.** The SDK sends its own `User-Agent`.
 
 ## What the sandbox can and can't do
 
@@ -83,7 +84,7 @@ A GBP bank payout was created as `new` and then ended `failed` within seconds. T
 
 ## Security
 
-See [SECURITY.md](SECURITY.md). Keys are sealed with AES-256-GCM in an `httpOnly` cookie, never sent to client JavaScript, and the app refuses any Nuvion host that is not `*.nuvion.dev`.
+See [SECURITY.md](SECURITY.md). Keys are sealed with AES-256-GCM in an `httpOnly` cookie, never sent to client JavaScript, and the SDK client is fixed to the sandbox, `https://api.nuvion.dev`.
 
 ## License
 

@@ -139,7 +139,7 @@ export function checkDetails(id: CorridorId, values: Record<string, string>): st
 }
 
 /** The body of `POST /payment-details`, minus the IDs and the holder's name. */
-export function paymentDetailFields(id: CorridorId, values: Record<string, string>): Record<string, string> {
+export function paymentDetailFields(id: CorridorId, values: Record<string, string>): { payment_method: string; currency: string; [field: string]: string } {
   const c = CORRIDORS[id];
   return { payment_method: c.method, currency: c.currency, ...c.fixed, ...normalise(id, values) };
 }
