@@ -8,6 +8,7 @@ import { BANK_PICKER, CORRIDORS, CORRIDOR_IDS, checkDetails, type CorridorId } f
 import { ConfigError, UserError } from "@/lib/errors";
 import { formatAmount, parseAmount } from "@/lib/money";
 import { nuvion } from "@/lib/nuvion";
+import { payableAmount } from "@/lib/quote";
 import { REFERENCE_PREFIX, createRecipient, getRecipient, loadSourceAccounts, paymentDetailId } from "@/lib/remit";
 
 /*
@@ -122,11 +123,19 @@ async function route(recipientId: string, fromId: string) {
 export async function getQuote(input: z.input<typeof quoteSchema>) {
   return guard(async () => {
     const v = quoteSchema.parse(input);
-    const { from, to } = await route(v.recipientId, v.fromId);
+    const { from, recipient, to } = await route(v.recipientId, v.fromId);
     const amount = parseAmount(v.amount);
     if (!amount) throw new UserError("Enter an amount greater than zero with at most 2 decimals.");
     // No balance check: a quote is only a price. sendMoney checks the balance before it moves anything.
-    const q = await (await nuvion()).fxQuotes.create({ entity_id: await entityId(), from_currency: from.currency, to_currency: to, amount_from: amount, account_id: from.id });
+    const sdk = await nuvion();
+    const base = { entity_id: await entityId(), from_currency: from.currency, to_currency: to, account_id: from.id };
+    let q = await sdk.fxQuotes.create({ ...base, amount_from: amount });
+    // A quote from the sent amount can convert to cents. Quote again for the whole amount that can be paid out.
+    const payable = payableAmount(q.amount_to, to, CORRIDORS[recipient.corridor].method);
+    if (payable !== q.amount_to) {
+      if (!payable) throw new UserError(`That is less than 1 ${to}. Enter a larger amount.`);
+      q = await sdk.fxQuotes.create({ ...base, amount_to: payable });
+    }
     return { quote: { id: q.id, rate: q.rate, amountFrom: q.amount_from, amountTo: q.amount_to, from: q.from, to: q.to, expiresAt: q.quote.expires_at } };
   });
 }

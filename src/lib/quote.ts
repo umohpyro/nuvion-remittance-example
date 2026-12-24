@@ -5,6 +5,10 @@ export const secondsLeft = (expiresAt: number, now: number) => Math.max(0, Math.
 
 export const isExpired = (expiresAt: number, now: number) => secondsLeft(expiresAt, now) === 0;
 
+/** Nuvion rejects KES and TZS mobile money payouts with cents: rounds down to what can be paid out. */
+export const payableAmount = (amount: number, currency: string, method: string) =>
+  method === "momo-transfer" && (currency === "KES" || currency === "TZS") ? amount - (amount % 100) : amount;
+
 /** 125 seconds becomes "2:05". */
 export const countdown = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
