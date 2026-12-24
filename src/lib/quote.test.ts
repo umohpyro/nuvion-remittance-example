@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countdown, feeKnown, formatRate, isExpired, secondsLeft, totalDebited } from "./quote.ts";
+import { countdown, feeKnown, formatRate, isExpired, payableAmount, secondsLeft, totalDebited } from "./quote.ts";
 
 test("seconds left rounds up and never goes negative", () => {
   assert.equal(secondsLeft(10_000, 0), 10);
@@ -44,4 +44,11 @@ test("a failed transfer debits nothing, any other status debits amount plus fee"
   assert.deepEqual(debitedFor("failed", 5000, 200), { fee: 0, total: 0 });
   assert.deepEqual(debitedFor("pending", 5000, 200), { fee: 200, total: 5200 });
   assert.deepEqual(debitedFor("successful", 5000, 0), { fee: 0, total: 5000 });
+});
+
+test("KES and TZS mobile money payouts are whole amounts", () => {
+  assert.equal(payableAmount(154211, "KES", "momo-transfer"), 154200);
+  assert.equal(payableAmount(99, "TZS", "momo-transfer"), 0);
+  assert.equal(payableAmount(1234, "GHS", "momo-transfer"), 1234);
+  assert.equal(payableAmount(1234, "KES", "bank-transfer"), 1234);
 });
